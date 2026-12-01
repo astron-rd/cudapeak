@@ -6,6 +6,7 @@
 #include <fmt/fmt.h>
 #endif
 
+#include <algorithm>
 #include <stdexcept>
 #include <string>
 
@@ -184,7 +185,10 @@ Measurement KernelRunner::Impl::run(cu::Stream &stream, cu::Function function,
     std::thread thread([&] {
       context_.setCurrent();
       milliseconds = run_function(stream, function, grid, block, 1, args);
-      nr_iterations = benchmark_duration_ / milliseconds;
+      // Floor at one iteration: a kernel slower than the requested duration
+      // would otherwise scale down to zero iterations and report NaN.
+      nr_iterations = std::max(
+          1u, static_cast<unsigned>(benchmark_duration_ / milliseconds));
       milliseconds =
           run_function(stream, function, grid, block, nr_iterations, args);
       m.runtime = milliseconds / nr_iterations;
