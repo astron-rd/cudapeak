@@ -11,6 +11,7 @@ public:
   ~KernelRunner();
   void enable_power_measurement(unsigned int benchmark_duration);
   void enable_frequency_measurement(unsigned int benchmark_duration);
+  void set_duration(unsigned int benchmark_duration);
   Measurement run(cu::Stream &stream, cu::Function &function,
                   unsigned int nr_iterations, dim3 grid, dim3 block,
                   std::vector<const void *> &args);

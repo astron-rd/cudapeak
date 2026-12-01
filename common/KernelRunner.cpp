@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <stdexcept>
 #include <string>
+#include <thread>
 
 #include "KernelRunner.h"
 #include "Measurement.h"
@@ -37,6 +38,7 @@ public:
     }
     measure_power_ = true;
     benchmark_duration_ = benchmark_duration;
+    use_duration_ = true;
   }
 #endif
 
@@ -60,8 +62,14 @@ public:
     }
     measure_frequency_ = true;
     benchmark_duration_ = benchmark_duration;
+    use_duration_ = true;
   }
 #endif
+
+  void set_duration(unsigned int benchmark_duration) {
+    benchmark_duration_ = benchmark_duration;
+    use_duration_ = true;
+  }
 
   bool measure_continuous() {
     bool result = false;
@@ -84,6 +92,7 @@ private:
 
   bool measure_power_ = false;
   bool measure_frequency_ = false;
+  bool use_duration_ = false;
   unsigned int benchmark_duration_;
 
 #if defined(HAVE_PMT)
@@ -113,6 +122,10 @@ void KernelRunner::enable_frequency_measurement(
 #if defined(HAVE_FMT)
   impl_->enable_frequency_measurement(benchmark_duration);
 #endif
+}
+
+void KernelRunner::set_duration(unsigned int benchmark_duration) {
+  impl_->set_duration(benchmark_duration);
 }
 
 Measurement KernelRunner::run(cu::Stream &stream, cu::Function &function,
@@ -176,8 +189,7 @@ Measurement KernelRunner::Impl::run(cu::Stream &stream, cu::Function function,
                                     unsigned int nr_iterations, dim3 grid,
                                     dim3 block,
                                     std::vector<const void *> &args) {
-#if defined(HAVE_PMT) || defined(HAVE_FMT)
-  if (measure_continuous()) {
+  if (use_duration_) {
     Measurement m;
     float milliseconds = 0;
     unsigned nr_iterations = 0;
@@ -211,7 +223,6 @@ Measurement KernelRunner::Impl::run(cu::Stream &stream, cu::Function function,
 
     return m;
   }
-#endif
 
   // Benchmark (timing only)
   const float milliseconds =
