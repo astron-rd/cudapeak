@@ -5,10 +5,7 @@
 int main(int argc, const char *argv[]) {
   Benchmark benchmark(argc, argv);
   KernelFactory kernel_factory(fp16_source);
-  std::vector<std::string> kernel_names = {"fp16_kernel"};
-#if !defined(__HIP_PLATFORM_AMD__)
-  kernel_names.push_back("fp16x2_kernel");
-#endif
+  std::vector<std::string> kernel_names = {"fp16_kernel", "fp16x2_kernel"};
   auto kernels =
       kernel_factory.compileKernels(benchmark.getDevice(), kernel_names);
 
@@ -32,9 +29,7 @@ int main(int argc, const char *argv[]) {
   // Run benchmark
   for (int i = 0; i < benchmark.nrBenchmarks(); i++) {
     benchmark.run(kernels[0], grid, block, "fp16", gops, gbytes);
-#if !defined(__HIP_PLATFORM_AMD__)
     benchmark.run(kernels[1], grid, block, "fp16x2", gops, gbytes);
-#endif
   }
 
   return EXIT_SUCCESS;
