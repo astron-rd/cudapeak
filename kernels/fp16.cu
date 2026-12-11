@@ -54,10 +54,12 @@ template <int nr_fp16> __device__ void fp16_8(half2 &a, half2 &b, half2 &c) {
 
 template <int nr_fp16> __device__ void fp16x2_8(half2 &a, half2 &b, half2 &c) {
 #if defined(__HIP_PLATFORM_AMD__)
-  // Packed 16-bit fma: one instruction handles both halves. The operand count
-  // in the driver (nr_fp16 * 4) counts the two lanes as two operations, so
-  // this kernel reports roughly half the operation rate of the scalar one,
-  // while running at the same instruction rate.
+  // Packed 16-bit fma: one instruction handles both halves. The driver counts
+  // the two lanes as two operations, so the reported tops of this kernel is
+  // comparable to the scalar kernel only if packed halves run at full rate.
+  // Measured on a W7700 (gfx1101) the runtime is exactly 2x the scalar
+  // kernel, i.e. the packed ops issue at half rate there, so the reported
+  // rate halves.
   __half2 a_xy = __halves2half2(a.x, a.y);
   __half2 b_xx = __halves2half2(b.x, b.x);
   __half2 c_xy = __halves2half2(c.x, c.y);
