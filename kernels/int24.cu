@@ -16,17 +16,17 @@ template <int nr_int24> __device__ void int24_8(int2 &a, int2 &b, int2 &c) {
 #pragma unroll 4
   for (int i = 0; i < nr_int24; i++) {
     asm volatile("v_mad_i32_i24 %0, %1, %2, %3"
-        : "=v"(a.x)
-        : "v"(a.x), "v"(b.x), "v"(c.x));
+                 : "=v"(a.x)
+                 : "v"(a.x), "v"(b.x), "v"(c.x));
     asm volatile("v_mad_i32_i24 %0, %1, %2, %3"
-        : "=v"(a.x)
-        : "v"(a.x), "v"(b.y), "v"(c.y));
+                 : "=v"(a.x)
+                 : "v"(a.x), "v"(b.y), "v"(c.y));
     asm volatile("v_mad_i32_i24 %0, %1, %2, %3"
-        : "=v"(a.y)
-        : "v"(a.y), "v"(b.x), "v"(c.y));
+                 : "=v"(a.y)
+                 : "v"(a.y), "v"(b.x), "v"(c.y));
     asm volatile("v_mad_i32_i24 %0, %1, %2, %3"
-        : "=v"(a.y)
-        : "v"(a.y), "v"(b.y), "v"(c.x));
+                 : "=v"(a.y)
+                 : "v"(a.y), "v"(b.y), "v"(c.x));
   }
 }
 
