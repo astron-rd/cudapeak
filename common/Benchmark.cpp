@@ -27,9 +27,7 @@ cxxopts::Options setupCommandLineParser(const char *argv[]) {
 #if defined(HAVE_FMT)
   const unsigned MEASURE_FREQUENCY = false;
 #endif
-#if defined(HAVE_PMT) || defined(HAVE_FMT)
   const unsigned BENCHMARK_DURATION = 4000; // ms
-#endif
   const unsigned DEVICE_ID = 0;
   const bool JSON_OUTPUT = false;
 
@@ -46,11 +44,9 @@ cxxopts::Options setupCommandLineParser(const char *argv[]) {
       "measure_frequency", "Measure frequency",
       cxxopts::value<bool>()->default_value(std::to_string(MEASURE_FREQUENCY)))(
 #endif
-#if defined(HAVE_PMT) || defined(HAVE_FMT)
       "benchmark_duration", "Approximate number of ms to run the benchmark",
       cxxopts::value<unsigned>()->default_value(
           std::to_string(BENCHMARK_DURATION)))(
-#endif
       "device_id", "Device ID",
       cxxopts::value<unsigned>()->default_value(std::to_string(DEVICE_ID)))(
       "j,json", "Print output in JSON format",
@@ -159,6 +155,10 @@ Benchmark::Benchmark(int argc, const char *argv[]) {
       kernel_runner_->enable_frequency_measurement(benchmark_duration);
     }
 #endif
+    if (results.count("benchmark_duration")) {
+      kernel_runner_->set_duration(
+          results["benchmark_duration"].as<unsigned>());
+    }
   } catch (const std::runtime_error &e) {
     std::cerr << "Error: " << e.what() << std::endl;
     exit(EXIT_FAILURE);
