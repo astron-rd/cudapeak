@@ -9,6 +9,11 @@
 // where the accurate sinf takes its slow range reduction path and the lookup
 // table index of the lu kernel overflows. With 1/1024 it stays below about
 // 5000.
+// The gops reported by the benchmark driver counts two nominal operations per
+// inner iteration only: it covers neither the sincos itself nor the fp32 add
+// feeding the next step. The tops column for these kernels is therefore a
+// nominal metric for comparing ratios, not a sin/cos operation rate.
+
 template <int nr_fma, int nr_sincos>
 __device__ void __fp32_sincos_lu_1_1(float2 &a, float2 &b, float2 &c) {
   for (int i = 0; i < nr_fma; i++) {
