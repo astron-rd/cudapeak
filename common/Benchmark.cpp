@@ -269,7 +269,6 @@ int Benchmark::clockRate() {
 
 int Benchmark::maxThreadsPerBlock() {
   return device_->getAttribute(CU_DEVICE_ATTRIBUTE_MAX_THREADS_PER_BLOCK);
-  device_->getAttribute(CU_DEVICE_ATTRIBUTE_MAX_THREADS_PER_BLOCK);
 }
 
 size_t Benchmark::totalGlobalMem() { return context_->getTotalMemory(); }

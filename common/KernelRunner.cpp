@@ -93,7 +93,7 @@ private:
   bool measure_power_ = false;
   bool measure_frequency_ = false;
   bool use_duration_ = false;
-  unsigned int benchmark_duration_;
+  unsigned int benchmark_duration_ = 0;
 
 #if defined(HAVE_PMT)
   std::shared_ptr<pmt::PMT> pm_;
