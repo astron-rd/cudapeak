@@ -73,3 +73,9 @@ foreach(source_file ${BENCHMARK_SOURCES})
                FIXTURES_REQUIRED
                benchmark-results)
 endforeach()
+
+# CPU-only unit test for kernel name parsing (no GPU required)
+add_executable(test-mma-kernel-names tests/test_mma_kernel_names.cpp)
+target_include_directories(test-mma-kernel-names PRIVATE ${CMAKE_SOURCE_DIR})
+add_test(NAME test-mma-kernel-names COMMAND test-mma-kernel-names)
+set_tests_properties(test-mma-kernel-names PROPERTIES LABELS unit)
