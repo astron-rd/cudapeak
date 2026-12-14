@@ -26,7 +26,9 @@ int getBitSize(const std::string &kernel_name) {
     return 8;
   } else if (type == "e2m1") {
     return 4;
-  } else if (type == "tf32") {
+  } else if (type == "e3m2") {
+    return 6;
+  } else if (type == "tf32" || type == "xf32") {
     return 32;
   }
 
