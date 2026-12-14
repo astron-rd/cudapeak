@@ -2,6 +2,7 @@
 #include <type_traits>
 
 #include "common/common.h"
+#include "stream_size.h"
 
 #include "kernels/stream.cu.o.h"
 
@@ -11,8 +12,7 @@ public:
 
   void run() {
 
-    const size_t N = benchmark_.totalGlobalMem() / sizeof(T) / 4;
-    N_ = roundToPowOf2(N);
+    N_ = streamBufferSize(benchmark_.totalGlobalMem(), sizeof(T));
     allocate(N_ * sizeof(T));
 
     std::vector<const void *> args_{d_a_->parameter(), d_b_->parameter(),

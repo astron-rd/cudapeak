@@ -1,5 +1,5 @@
-add_library(common OBJECT Benchmark.cpp common.cpp KernelFactory.cpp
-                          KernelRunner.cpp Measurement.cpp)
+add_library(common OBJECT Benchmark.cpp KernelFactory.cpp KernelRunner.cpp
+                          Measurement.cpp)
 target_link_libraries(common PUBLIC cxxopts cudawrappers::cu
                                     nlohmann_json::nlohmann_json)
 if(BUILD_WITH_PMT)

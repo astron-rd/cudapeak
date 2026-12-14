@@ -79,3 +79,8 @@ add_executable(test-mma-kernel-names tests/test_mma_kernel_names.cpp)
 target_include_directories(test-mma-kernel-names PRIVATE ${CMAKE_SOURCE_DIR})
 add_test(NAME test-mma-kernel-names COMMAND test-mma-kernel-names)
 set_tests_properties(test-mma-kernel-names PROPERTIES LABELS unit)
+
+add_executable(test-stream-size tests/test_stream_size.cpp)
+target_include_directories(test-stream-size PRIVATE ${CMAKE_SOURCE_DIR})
+add_test(NAME test-stream-size COMMAND test-stream-size)
+set_tests_properties(test-stream-size PROPERTIES LABELS unit)

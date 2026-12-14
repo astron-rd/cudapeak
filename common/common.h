@@ -12,6 +12,4 @@
 static constexpr int w1 = 20;
 static constexpr int w2 = 7;
 
-size_t roundToPowOf2(size_t number);
-
 #endif // end COMMON_H
