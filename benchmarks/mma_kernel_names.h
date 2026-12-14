@@ -4,23 +4,12 @@
 #include <algorithm>
 #include <cctype>
 #include <cstdlib>
-#include <sstream>
 #include <stdexcept>
 #include <string>
 #include <tuple>
 #include <vector>
 
-// Local split(): kept out of common/common.h so this header stays free of
-// cudawrappers and the unit test can compile without a GPU toolkit.
-inline std::vector<std::string> split(const std::string &s, char delimiter) {
-  std::vector<std::string> tokens;
-  std::string token;
-  std::istringstream tokenStream(s);
-  while (std::getline(tokenStream, token, delimiter)) {
-    tokens.push_back(token);
-  }
-  return tokens;
-}
+#include "common/string_utils.h"
 
 // Pure helper functions for kernel name parsing, testable without a GPU.
 

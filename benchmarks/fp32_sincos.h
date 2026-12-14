@@ -2,7 +2,7 @@
 #include <string>
 #include <vector>
 
-#include "common/common.h"
+#include "common/string_utils.h"
 
 std::vector<std::string>
 transform(const std::vector<std::string> &kernel_names) {
