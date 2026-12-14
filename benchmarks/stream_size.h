@@ -9,9 +9,9 @@
 // element count is total_mem / sizeof(T) / 4, rounded down to a power of
 // two so the grid divides evenly.
 //
-// Kept free of GPU dependencies so the unit test can compile without a
-// toolkit. roundToPowOf2 in common/common.cpp implements the same rule
-// for the live path; this header is the testable copy of the decision.
+// stream.cpp calls this directly: it is the live path, not a copy. The
+// function is header-only and free of GPU dependencies so the unit test
+// compiles without a toolkit.
 inline size_t streamBufferSize(size_t total_mem_bytes, size_t sizeof_T) {
   const size_t N = total_mem_bytes / sizeof_T / 4;
   if (N == 0)
