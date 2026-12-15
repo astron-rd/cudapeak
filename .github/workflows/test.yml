@@ -49,5 +49,4 @@ jobs:
             module load cmake
             PATH=$PATH:${append_path} cmake -S . -B ${BUILD_DIR} ${cmake_flags}
             make -C ${BUILD_DIR} -j
-            ${BUILD_DIR}/benchmarks/benchmark-fp32
-            ${BUILD_DIR}/benchmarks/benchmark-mma
+            ctest --test-dir ${BUILD_DIR} --output-on-failure
