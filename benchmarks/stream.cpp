@@ -1,5 +1,9 @@
+#include <cmath>
+#include <cstdint>
 #include <cstring>
+#include <iostream>
 #include <type_traits>
+#include <vector>
 
 #include "common/common.h"
 #include "stream_size.h"
@@ -51,11 +55,109 @@ public:
 
     benchmark_.setArgs(args_);
 
+    if (benchmark_.verifyRequested()) {
+      verify(kernels);
+      return;
+    }
+
     for (int i = 0; i < benchmark_.nrBenchmarks(); i++) {
       for (int j = 0; j < 4; j++) {
         benchmark_.run(kernels[j], grid, block, names[j], gops, gbytes[j]);
       }
     }
+  }
+
+private:
+  // Verify on a small capped workload (issue #40): the point is to catch the
+  // compiler optimizing instructions away, not to move a full-card buffer.
+  // A couple of warps is enough; the elementwise kernels are size-invariant.
+  static constexpr int VERIFY_THREADS = 512;
+
+  void verify(const std::vector<std::shared_ptr<cu::Function>> &kernels) {
+    const size_t bytes = VERIFY_THREADS * sizeof(T);
+
+    // Deterministic, non-constant input pattern (an LCG), so a stride or
+    // aliasing bug cannot hide behind a uniform fill.
+    std::vector<T> h_a(VERIFY_THREADS), h_b(VERIFY_THREADS),
+        h_c(VERIFY_THREADS);
+    std::uint64_t state = 0x9E3779B97F4A7C15ull;
+    for (size_t i = 0; i < VERIFY_THREADS; i++) {
+      state = state * 6364136223846793005ull + 1442695040888963407ull;
+      const T v = static_cast<T>((state >> 33) % 1000) / 100.0;
+      h_a[i] = v;
+      h_b[i] = v * 0.5;
+      h_c[i] = v * 0.25;
+    }
+
+    cu::DeviceMemory d_a(bytes), d_b(bytes), d_c(bytes);
+    cu::Stream &stream = benchmark_.getStream();
+    stream.memcpyHtoDAsync(d_a, h_a.data(), bytes);
+    stream.memcpyHtoDAsync(d_b, h_b.data(), bytes);
+    stream.memcpyHtoDAsync(d_c, h_c.data(), bytes);
+    stream.synchronize();
+
+    size_t n = VERIFY_THREADS;
+    std::vector<const void *> args{d_a.parameter(), d_b.parameter(),
+                                   d_c.parameter(), &scale_, &n};
+    dim3 block(256);
+    dim3 grid(VERIFY_THREADS / 256);
+
+    std::vector<T> h_out(VERIFY_THREADS);
+    bool ok = true;
+
+    auto check = [&](const char *kernel_name, const std::vector<T> &expected,
+                     const std::vector<T> &got) {
+      for (size_t i = 0; i < expected.size(); i++) {
+        if (!(got[i] == expected[i] ||
+              (std::isnan(expected[i]) && std::isnan(got[i])))) {
+          std::cerr << "verify FAIL " << kernel_name << " at index " << i
+                    << ": expected " << expected[i] << ", got " << got[i]
+                    << std::endl;
+          ok = false;
+          return;
+        }
+      }
+      std::cout << "verify: PASS " << kernel_name << std::endl;
+    };
+
+    // Each kernel writes a different output buffer; run it, copy that buffer
+    // back and compare against the host reference.
+    struct Case {
+      const char *name;
+      cu::DeviceMemory &out;
+      std::vector<T> expected;
+    };
+
+    std::vector<T> exp_scale(VERIFY_THREADS), exp_add(VERIFY_THREADS),
+        exp_triad(VERIFY_THREADS);
+    for (size_t i = 0; i < VERIFY_THREADS; i++) {
+      exp_scale[i] = scale_ * h_a[i];
+      exp_add[i] = h_a[i] + h_b[i];
+      exp_triad[i] = h_a[i] + scale_ * h_b[i];
+    }
+
+    Case cases[4] = {{"copy", d_b, h_a},
+                     {"scale", d_b, exp_scale},
+                     {"add", d_c, exp_add},
+                     {"triad", d_c, exp_triad}};
+
+    for (int j = 0; j < 4; j++) {
+      // scale overwrites d_b; restore the original b before the kernels that
+      // read it (add, triad).
+      if (j >= 2)
+        stream.memcpyHtoDAsync(d_b, h_b.data(), bytes);
+      std::vector<const void *> kargs{d_a.parameter(), d_b.parameter(),
+                                      d_c.parameter(), &scale_, &n};
+      stream.launchKernel(*kernels[j], grid.x, 1, 1, block.x, 1, 1, 0, kargs);
+      stream.synchronize();
+      h_out.assign(VERIFY_THREADS, T{0});
+      stream.memcpyDtoHAsync(h_out.data(), cases[j].out, bytes);
+      stream.synchronize();
+      check(cases[j].name, cases[j].expected, h_out);
+    }
+
+    if (!ok)
+      exit(EXIT_FAILURE);
   }
 
 private:

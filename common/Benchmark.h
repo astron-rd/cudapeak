@@ -32,6 +32,7 @@ public:
 #endif
 
   cu::Device &getDevice() { return *device_; }
+  cu::Stream &getStream() { return *stream_; }
 
   void allocate(size_t bytes);
   void setArgs(std::vector<const void *> args);
