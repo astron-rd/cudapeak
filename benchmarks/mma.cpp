@@ -72,6 +72,11 @@ std::vector<std::string> getSupportedKernels(Benchmark &benchmark) {
 int main(int argc, const char *argv[]) {
   Benchmark benchmark(argc, argv);
 
+  if (benchmark.verifyRequested()) {
+    std::cerr << "verify: not implemented for this benchmark" << std::endl;
+    return EXIT_FAILURE;
+  }
+
 #if defined(__HIP_PLATFORM_AMD__)
   if (benchmark.isRDNA2()) {
     std::cout << "RDNA2 is not supported." << std::endl;

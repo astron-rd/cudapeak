@@ -1,9 +1,15 @@
 #include "common/common.h"
+#include <iostream>
 
 #include "kernels/int24.cu.o.h"
 
 int main(int argc, const char *argv[]) {
   Benchmark benchmark(argc, argv);
+
+  if (benchmark.verifyRequested()) {
+    std::cerr << "verify: not implemented for this benchmark" << std::endl;
+    return EXIT_FAILURE;
+  }
   KernelFactory kernel_factory(int24_source);
   auto kernel =
       kernel_factory.compileKernel(benchmark.getDevice(), "int24_kernel");

@@ -1,10 +1,16 @@
 #include "common/common.h"
+#include <iostream>
 
 #include "fp32_sincos.h"
 #include "kernels/fp32_sincos_lu.cu.o.h"
 
 int main(int argc, const char *argv[]) {
   Benchmark benchmark(argc, argv);
+
+  if (benchmark.verifyRequested()) {
+    std::cerr << "verify: not implemented for this benchmark" << std::endl;
+    return EXIT_FAILURE;
+  }
 
   KernelFactory kernel_factory(fp32_sincos_lu_source);
 
