@@ -175,71 +175,22 @@ Benchmark::~Benchmark() {
 }
 
 #if defined(__HIP_PLATFORM_AMD__)
-// architecture checking code based on
-// https://github.com/ROCm/rocWMMA/blob/develop/samples/common.hpp
-bool Benchmark::isCDNA1() {
-  const std::string arch(device_->getArch());
-  return (arch.find("gfx908") != std::string::npos);
-}
-
-bool Benchmark::isCDNA2() {
-  const std::string arch(device_->getArch());
-  return (arch.find("gfx90a") != std::string::npos);
-}
-
-bool Benchmark::isCDNA3() {
-  const std::string arch(device_->getArch());
-  return ((arch.find("gfx940") != std::string::npos) ||
-          (arch.find("gfx941") != std::string::npos) ||
-          (arch.find("gfx942") != std::string::npos));
-}
-
-bool Benchmark::isCDNA() { return (isCDNA1() || isCDNA2() || isCDNA3()); }
-
-bool Benchmark::isRDNA2() {
-  const std::string arch(device_->getArch());
-  return ((arch.find("gfx1030") != std::string::npos) ||
-          (arch.find("gfx1031") != std::string::npos) ||
-          (arch.find("gfx1032") != std::string::npos));
-}
-
-bool Benchmark::isRDNA3() {
-  const std::string arch(device_->getArch());
-  return ((arch.find("gfx1100") != std::string::npos) ||
-          (arch.find("gfx1101") != std::string::npos) ||
-          (arch.find("gfx1102") != std::string::npos));
-}
+// The architecture predicates delegate to Architecture.h, the single source
+// of truth for arch gating. The free functions are qualified to avoid
+// resolving to the member functions being defined here.
+bool Benchmark::isCDNA1() { return ::isCDNA1(device_->getArch()); }
+bool Benchmark::isCDNA2() { return ::isCDNA2(device_->getArch()); }
+bool Benchmark::isCDNA3() { return ::isCDNA3(device_->getArch()); }
+bool Benchmark::isCDNA() { return ::isCDNA(device_->getArch()); }
+bool Benchmark::isRDNA2() { return ::isRDNA2(device_->getArch()); }
+bool Benchmark::isRDNA3() { return ::isRDNA3(device_->getArch()); }
 #else
-bool Benchmark::isVolta() {
-  const std::string arch(device_->getArch());
-  return (arch.find("sm_70") != std::string::npos);
-}
-
-bool Benchmark::isTuring() {
-  const std::string arch(device_->getArch());
-  return (arch.find("sm_75") != std::string::npos);
-}
-
-bool Benchmark::isAda() {
-  const std::string arch(device_->getArch());
-  return (arch.find("sm_89") != std::string::npos);
-}
-
-bool Benchmark::isHopper() {
-  const std::string arch(device_->getArch());
-  // This also matches sm_90a
-  return (arch.find("sm_90") != std::string::npos);
-}
-
-bool Benchmark::isBlackwell() {
-  const std::string arch(device_->getArch());
-  // This also matches sm_100a, sm_110a, and sm_121a
-  return isBlackwellDatacenter(arch) || isBlackwellThor(arch) ||
-         isBlackwellConsumer(arch);
-}
-
-bool Benchmark::isThor() { return isBlackwellThor(device_->getArch()); }
-
+bool Benchmark::isVolta() { return ::isVolta(device_->getArch()); }
+bool Benchmark::isTuring() { return ::isTuring(device_->getArch()); }
+bool Benchmark::isAda() { return ::isAda(device_->getArch()); }
+bool Benchmark::isHopper() { return ::isHopper(device_->getArch()); }
+bool Benchmark::isBlackwell() { return ::isBlackwell(device_->getArch()); }
+bool Benchmark::isThor() { return ::isBlackwellThor(device_->getArch()); }
 #endif
 
 void Benchmark::allocate(size_t bytes) {
