@@ -43,6 +43,19 @@ ctest --preset hip -R 'sincos'                 # all sincos benchmarks
 
 The tests have to be built first (`cmake --build --preset hip -j` or `--target benchmark-fp32`). A test runs the benchmark for one iteration. The output of all benchmarks of a `ctest` run is collected in one file, `build-<preset>/benchmarks/results-<host>-<timestamp>.txt` (also available as `results-latest.txt`), which starts with the date, host and commit and has a section per benchmark. It is created by the test `benchmark-results-file`, which `ctest` runs first, also when only some of the tests are selected. `ctest` itself only shows whether the tests passed, and the error output of a test that failed. To choose the number of iterations or other options run the executable directly, for example `build-hip/benchmarks/benchmark-fp32 --nr_iterations 10`.
 
+### Verifying correctness
+
+The benchmarks report peak throughput; they do not check that the kernel computed the right thing. `--verify` adds a correctness anchor: the kernel runs once on a small capped workload (a couple of warps, enough to catch the compiler optimizing instructions away), and the results are compared against a host reference. `benchmark-stream`, `benchmark-fp32` and `benchmark-int32` have references; the other benchmarks print `verify: not implemented` and exit non-zero, so a missing reference can never pass silently. A mismatch prints the first offending index and exits non-zero.
+
+```
+build-cuda/benchmarks/benchmark-stream --verify
+build-cuda/benchmarks/benchmark-fp32 --verify
+```
+
+The stream and int32 comparisons are bitwise exact. The fp32 fma chain amplifies any last-bit difference between the host and the device fma over its 4M steps, so it is compared with a small relative tolerance (1e-4).
+
+The mma, fp16 and sincos benchmarks have no host reference yet: a reference would mean emulating fragment layouts and precision behavior, or, for the sincos variants, modelling their approximations. The plan for those is known-answer tests (fixed input fragments with hand-computed expected accumulators) plus self-consistency checks; see issue #40.
+
 Options:
 
 | Option | Description |

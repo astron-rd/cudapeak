@@ -32,6 +32,7 @@ public:
 #endif
 
   cu::Device &getDevice() { return *device_; }
+  cu::Stream &getStream() { return *stream_; }
 
   void allocate(size_t bytes);
   void setArgs(std::vector<const void *> args);
@@ -47,12 +48,14 @@ public:
 
   unsigned nrBenchmarks() { return nr_benchmarks_; }
   unsigned nrIterations() { return nr_iterations_; }
+  bool verifyRequested() { return verify_; }
 
 protected:
   std::vector<const void *> args_;
   unsigned nr_benchmarks_;
   unsigned nr_iterations_;
   bool enable_json_output_;
+  bool verify_;
   std::unique_ptr<cu::Device> device_;
   std::unique_ptr<cu::Context> context_;
   std::unique_ptr<cu::Stream> stream_;

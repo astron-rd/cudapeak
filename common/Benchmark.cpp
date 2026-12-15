@@ -51,7 +51,9 @@ cxxopts::Options setupCommandLineParser(const char *argv[]) {
       cxxopts::value<unsigned>()->default_value(std::to_string(DEVICE_ID)))(
       "j,json", "Print output in JSON format",
       cxxopts::value<bool>()->default_value(std::to_string(JSON_OUTPUT)))(
-      "h,help", "Print help");
+      "verify",
+      "Check kernel results against a host reference instead of timing",
+      cxxopts::value<bool>()->default_value("false"))("h,help", "Print help");
 
   return options;
 }
@@ -104,6 +106,7 @@ Benchmark::Benchmark(int argc, const char *argv[]) {
   nr_benchmarks_ = results["nr_benchmarks"].as<unsigned>();
   nr_iterations_ = results["nr_iterations"].as<unsigned>();
   enable_json_output_ = results["json"].as<bool>();
+  verify_ = results["verify"].as<bool>();
 
   // Setup CUDA
   cu::init();

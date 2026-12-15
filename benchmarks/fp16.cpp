@@ -1,9 +1,15 @@
 #include "common/common.h"
+#include <iostream>
 
 #include "kernels/fp16.cu.o.h"
 
 int main(int argc, const char *argv[]) {
   Benchmark benchmark(argc, argv);
+
+  if (benchmark.verifyRequested()) {
+    std::cerr << "verify: not implemented for this benchmark" << std::endl;
+    return EXIT_FAILURE;
+  }
   KernelFactory kernel_factory(fp16_source);
   std::vector<std::string> kernel_names = {"fp16_kernel", "fp16x2_kernel"};
   auto kernels =
