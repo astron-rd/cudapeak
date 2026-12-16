@@ -101,27 +101,27 @@ inline ArchInfo parseArch(const std::string &arch) {
     info.revision = rev;
 
     // After the digits: an optional single marker letter (gfx90a -> CDNA2,
-    // gfx90c -> CDNA1), optionally followed by a feature string ("xnack+",
-    // "sramecc+"). Nothing else is a known token.
+    // gfx90c -> CDNA1), optionally followed by a feature string. The
+    // separator is ":" (what hipDeviceProp_t::gcnArchName produces, e.g.
+    // "gfx90a:sramecc+:xnack-") or "-" (the rocWMMA sample form).
     char letter = '\0';
     bool letter_only = false;
     if (i < arch.size()) {
       char c = arch[i];
       bool is_alpha = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
-      if (!is_alpha)
-        return info; // e.g. gfx908x: not a known token
-      letter = c;
-      letter_only = (i + 1 == arch.size());
-      i++;
+      if (is_alpha) {
+        letter = c;
+        letter_only = (i + 1 == arch.size());
+        i++;
+      }
+      // What remains must be a feature string: it starts with ":" or "-"
+      // and contains only lowercase letters, digits, "+" , "-" and ":".
       if (i < arch.size()) {
-        // After the marker letter only a feature string may follow
-        // ("xnack+", "sramecc+"): lowercase letters, digits, "+" and "-",
-        // and it must contain a "+" or "-" to be a feature string at all.
         std::string suffix = arch.substr(i);
+        if (suffix.size() < 2 || (suffix[0] != ':' && suffix[0] != '-'))
+          return info;
         if (suffix.find_first_not_of(
-                "+-0123456789abcdefghijklmnopqrstuvwxyz") !=
-                std::string::npos ||
-            (suffix.find_first_of("+-") == std::string::npos))
+                "+-:0123456789abcdefghijklmnopqrstuvwxyz") != std::string::npos)
           return info;
       }
     }

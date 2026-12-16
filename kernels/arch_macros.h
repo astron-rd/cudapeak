@@ -13,7 +13,8 @@
 // the tcgen05 tensor core instruction family. Consumer Blackwell (sm_120,
 // sm_121) does not, but does have FP4/FP6/FP8 mma instructions.
 #if defined(__CUDA_ARCH__)
-#if __CUDA_ARCH__ == 1000 || __CUDA_ARCH__ == 1010 || __CUDA_ARCH__ == 1030
+#if __CUDA_ARCH__ == 1000 || __CUDA_ARCH__ == 1010 || __CUDA_ARCH__ == 1030 || \
+    __CUDA_ARCH__ == 1100
 #define ARCH_TCGEN05
 #endif
 #if __CUDA_ARCH__ == 1000 || __CUDA_ARCH__ == 1200 || __CUDA_ARCH__ == 1210

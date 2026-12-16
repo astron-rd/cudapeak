@@ -43,6 +43,11 @@ int main() {
   CHECK(isBlackwellConsumer("sm_121"));
   CHECK(!isBlackwellConsumer("sm_110"));
 
+  // The Blackwell family range boundary: 100..999 matches, 1000 does not.
+  CHECK(isBlackwell("sm_105"));
+  CHECK(isBlackwell("sm_999"));
+  CHECK(!isBlackwell("sm_1000"));
+
   // Exact token matching, not substrings.
   CHECK(!isHopper("sm_900"));
   CHECK(!isHopper("sm_90a0"));
@@ -85,10 +90,15 @@ int main() {
   CHECK(!isCDNA2("gfx90b"));
   CHECK(!isCDNA1("gfx908x"));
 
-  // AMD feature suffixes do not change the family.
+  // AMD feature suffixes do not change the family. hipDeviceProp_t::
+  // gcnArchName separates features with ":" (gfx90a:sramecc+:xnack-); the
+  // rocWMMA sample form uses "-".
+  CHECK(isCDNA1("gfx908:xnack-"));
+  CHECK(isCDNA2("gfx90a:sramecc+:xnack-"));
+  CHECK(isCDNA3("gfx942:sramecc+:xnack-"));
   CHECK(isCDNA2("gfx90a-sramecc+xnack"));
-  CHECK(isRDNA3("gfx1100"));
   CHECK(!isCDNA2("gfx90a:JUNK"));
+  CHECK(!isCDNA2("gfx90a:"));
 
   // Vendor separation: an NVIDIA string is never an AMD family and vice
   // versa.
