@@ -23,11 +23,11 @@ int main() {
   CHECK(getBitSize("mma_tf32_16_16_8") == 32);
   CHECK(getBitSize("mma_xf32_16_16_8") == 32);
 
-  // getBitSize: fp8 and bf8 (AMD CDNA3) resolve through the digit extraction
+  // getBitSize: fp8 and bf8 (AMD CDNA3) resolve through the exact table
   CHECK(getBitSize("mma_fp8_16_16_32") == 8);
   CHECK(getBitSize("mma_bf8_16_16_32") == 8);
 
-  // getBitSize: digit extraction
+  // getBitSize: exact table tokens
   CHECK(getBitSize("mma_f16_16_16_16") == 16);
   CHECK(getBitSize("mma_s8_16_16_16") == 8);
   CHECK(getBitSize("mma_s8_16_8_32") == 8);
