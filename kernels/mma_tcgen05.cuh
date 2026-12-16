@@ -19,8 +19,7 @@
 #ifndef MMA_TCGEN05_CUH
 #define MMA_TCGEN05_CUH
 
-#if !defined(__HIP_PLATFORM_AMD__) && defined(__CUDA_ARCH__) &&                \
-    (__CUDA_ARCH__ == 1100)
+#if !defined(__HIP_PLATFORM_AMD__) && defined(ARCH_TCGEN05)
 #define ENABLE_TCGEN05
 
 // Tile iterations per kernel launch. Must match the constant in

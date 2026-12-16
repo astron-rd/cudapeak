@@ -1,6 +1,8 @@
 #include <cuda_bf16.h>
 #include <mma.h>
 
+#include "arch_macros.h"
+
 using namespace nvcuda;
 
 // Integers: any bits are a valid value. This includes the packed storage of
@@ -82,7 +84,7 @@ template <>
 class wmma::fragment<wmma::accumulator, 16, 8, 32, float>
     : public __frag_base<float, 4> {};
 
-#if __CUDA_ARCH__ == 1000 || __CUDA_ARCH__ == 1200 || __CUDA_ARCH__ == 1210
+#ifdef ARCH_HAS_FP4_FP6_MMA
 #define ENABLE_FP4
 #include "mma_m16n8k64_f32f4f4f32.cuh"
 #include <cuda_fp4.h>
@@ -96,8 +98,7 @@ class wmma::fragment<wmma::accumulator, 16, 8, 32, float>
 #define ENABLE_BF16
 #endif
 
-#if __CUDA_ARCH__ == 890 || __CUDA_ARCH__ == 900 || __CUDA_ARCH__ == 1100 ||   \
-    __CUDA_ARCH__ == 1200 || __CUDA_ARCH__ == 1210
+#ifdef ARCH_HAS_FP8_MMA
 #define ENABLE_FP8
 #include "mma_m16n8k32_f32f8f8f32.cuh"
 #include <cuda_fp8.h>
