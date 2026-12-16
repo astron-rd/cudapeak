@@ -80,6 +80,12 @@ target_include_directories(test-mma-kernel-names PRIVATE ${CMAKE_SOURCE_DIR})
 add_test(NAME test-mma-kernel-names COMMAND test-mma-kernel-names)
 set_tests_properties(test-mma-kernel-names PROPERTIES LABELS unit)
 
+# CPU-only unit test for the kernel-type bit-width table (no GPU required)
+add_executable(test-bit-size tests/test_bit_size.cpp)
+target_include_directories(test-bit-size PRIVATE ${CMAKE_SOURCE_DIR})
+add_test(NAME test-bit-size COMMAND test-bit-size)
+set_tests_properties(test-bit-size PROPERTIES LABELS unit)
+
 add_executable(test-stream-size tests/test_stream_size.cpp)
 target_include_directories(test-stream-size PRIVATE ${CMAKE_SOURCE_DIR})
 add_test(NAME test-stream-size COMMAND test-stream-size)

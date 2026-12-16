@@ -2,11 +2,10 @@
 #define MMA_KERNEL_NAMES_H
 
 #include <algorithm>
-#include <cctype>
-#include <cstdlib>
 #include <stdexcept>
 #include <string>
 #include <tuple>
+#include <unordered_map>
 #include <vector>
 
 #include "common/string_utils.h"
@@ -16,26 +15,20 @@
 inline int getBitSize(const std::string &kernel_name) {
   const std::string type = split(kernel_name, '_')[1];
 
-  // Handle special cases first
-  if (type == "e4m3" || type == "e5m2") {
-    return 8;
-  } else if (type == "e2m1") {
-    return 4;
-  } else if (type == "e3m2") {
-    return 6;
-  } else if (type == "tf32" || type == "xf32") {
-    return 32;
-  }
+  // Exact match table over the kernel type tokens emitted by
+  // getSupportedKernels on both vendor branches. The table preserves the
+  // widths the previous special-case chain plus digit extraction produced
+  // for every real token (e3m2 -> 6 was already special-cased), and unlike
+  // digit extraction it rejects unknown tokens instead of guessing: e.g.
+  // mma_e8m0 previously parsed as 8 by accident. Unknown types return 0.
+  static const std::unordered_map<std::string, int> bit_sizes = {
+      {"f16", 16}, {"bf16", 16}, {"f32", 32},  {"f64", 64},  {"s8", 8},
+      {"s4", 4},   {"b1", 1},    {"tf32", 32}, {"xf32", 32}, {"e4m3", 8},
+      {"e5m2", 8}, {"e2m1", 4},  {"e3m2", 6},  {"fp8", 8},   {"bf8", 8},
+  };
 
-  // Default case: try to extract number from type (e.g., "16" from "f16")
-  for (char c : type) {
-    if (isdigit(c)) {
-      return atoi(type.substr(type.find_first_of("0123456789")).c_str());
-    }
-  }
-
-  // Unknown type
-  return 0;
+  auto it = bit_sizes.find(type);
+  return it != bit_sizes.end() ? it->second : 0;
 }
 
 inline std::vector<std::string>
