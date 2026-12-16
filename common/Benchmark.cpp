@@ -196,7 +196,7 @@ bool Benchmark::isThor() { return ::isBlackwellThor(device_->getArch()); }
 void Benchmark::allocate(size_t bytes) {
   cu::HostMemory h_data(bytes);
   d_data_ = std::make_unique<cu::DeviceMemory>(bytes);
-  std::memset(h_data, 1, bytes);
+  fillDeterministic(h_data, bytes);
   stream_->memcpyHtoDAsync(*d_data_, h_data, bytes);
   stream_->synchronize();
   args_.resize(1);

@@ -1,6 +1,5 @@
 #include <cmath>
 #include <cstdint>
-#include <cstring>
 #include <iostream>
 #include <type_traits>
 #include <vector>
@@ -186,7 +185,7 @@ private:
 private:
   void allocate(size_t bytes) {
     cu::HostMemory h_data(bytes);
-    std::memset(h_data, 1, bytes);
+    fillDeterministic(h_data, bytes);
     d_a_ = std::make_unique<cu::DeviceMemory>(bytes);
     d_b_ = std::make_unique<cu::DeviceMemory>(bytes);
     d_c_ = std::make_unique<cu::DeviceMemory>(bytes);
