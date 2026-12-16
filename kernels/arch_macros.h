@@ -24,6 +24,20 @@
     __CUDA_ARCH__ == 1200 || __CUDA_ARCH__ == 1210
 #define ARCH_HAS_FP8_MMA
 #endif
+// The int1 (bmma), int4 and int8 mma shapes need at least compute capability
+// 7.5 (Turing); tf32 and bf16 mma and the b1 16x8x256/8x8x128-and shapes need
+// at least 8.0 (Ampere). The supported set is open-ended (every architecture
+// from the threshold upwards), so these are thresholds, not exact sets.
+#if __CUDA_ARCH__ >= 750
+#define ARCH_HAS_INT1_MMA
+#define ARCH_HAS_INT4_MMA
+#define ARCH_HAS_S8_MMA
+#endif
+#if __CUDA_ARCH__ >= 800
+#define ARCH_HAS_TF32_MMA
+#define ARCH_HAS_BF16_MMA
+#define ARCH_HAS_B1_MMA
+#endif
 #endif
 
 #endif // ARCH_MACROS_H

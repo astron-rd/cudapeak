@@ -64,19 +64,21 @@ __device__ void mma_kernel(Tout *data) {
 }
 
 // Turing only supports int1, xor, m8n8k128
-#if __CUDA_ARCH__ >= 750
+#ifdef ARCH_HAS_INT1_MMA
 #define ENABLE_INT1
 #endif
 
-#if __CUDA_ARCH__ >= 800
+#ifdef ARCH_HAS_B1_MMA
 #include "mma_m16n8k256_s32b1b1s32.cuh"
 #include "mma_m8n8k128_s32b1b1s32.cuh"
 #endif
 
-#if __CUDA_ARCH__ >= 750
+#ifdef ARCH_HAS_INT4_MMA
 #define ENABLE_INT4
-#define ENABLE_INT8
 #include "mma_m8n8k32_s32s4s4s32.cuh"
+#endif
+#ifdef ARCH_HAS_S8_MMA
+#define ENABLE_INT8
 #include "mma_m8n8k32_s32s8s8s32.cuh"
 #endif
 
@@ -93,8 +95,10 @@ class wmma::fragment<wmma::accumulator, 16, 8, 32, float>
 #include <cuda_fp6.h>
 #endif
 
-#if __CUDA_ARCH__ >= 800
+#ifdef ARCH_HAS_TF32_MMA
 #define ENABLE_TF32
+#endif
+#ifdef ARCH_HAS_BF16_MMA
 #define ENABLE_BF16
 #endif
 
@@ -138,14 +142,14 @@ __global__ void bmma_b1_8_8_128_xor(void *data) {
 }
 
 __global__ void bmma_b1_16_8_256_xor(void *data) {
-#if defined(ENABLE_INT1) && (__CUDA_ARCH__ >= 800)
+#if defined(ENABLE_INT1) && defined(ARCH_HAS_B1_MMA)
   bmma_kernel<experimental::precision::b1, experimental::precision::b1, int, 16,
               8, 256, experimental::bmmaBitOpXOR>((int *)data);
 #endif
 }
 
 __global__ void bmma_b1_8_8_128_and(void *data) {
-#if defined(ENABLE_INT1) && (__CUDA_ARCH__ >= 800)
+#if defined(ENABLE_INT1) && defined(ARCH_HAS_B1_MMA)
   wmma::fragment<wmma::accumulator, 8, 8, 128, int> sum;
   wmma::fragment<wmma::matrix_a, 8, 8, 128, experimental::precision::b1,
                  wmma::row_major>
@@ -166,7 +170,7 @@ __global__ void bmma_b1_8_8_128_and(void *data) {
 }
 
 __global__ void bmma_b1_16_8_256_and(void *data) {
-#if defined(ENABLE_INT1) && (__CUDA_ARCH__ >= 800)
+#if defined(ENABLE_INT1) && defined(ARCH_HAS_B1_MMA)
   bmma_kernel<experimental::precision::b1, experimental::precision::b1, int, 16,
               8, 256, experimental::bmmaBitOpAND>((int *)data);
 #endif
