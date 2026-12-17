@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "Benchmark.h"
+#include "FillDeterministic.h"
 #include "KernelFactory.h"
 #include "Measurement.h"
 #include "string_utils.h"

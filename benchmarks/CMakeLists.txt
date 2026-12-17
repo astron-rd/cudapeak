@@ -96,3 +96,10 @@ add_executable(test-architecture tests/test_architecture.cpp)
 target_include_directories(test-architecture PRIVATE ${CMAKE_SOURCE_DIR}/common)
 add_test(NAME test-architecture COMMAND test-architecture)
 set_tests_properties(test-architecture PROPERTIES LABELS unit)
+
+# CPU-only unit test for the deterministic input fill (issue #49)
+add_executable(test-fill-deterministic tests/test_fill_deterministic.cpp)
+target_include_directories(test-fill-deterministic
+                           PRIVATE ${CMAKE_SOURCE_DIR}/common)
+add_test(NAME test-fill-deterministic COMMAND test-fill-deterministic)
+set_tests_properties(test-fill-deterministic PROPERTIES LABELS unit)
